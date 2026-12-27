@@ -1,6 +1,6 @@
-# Architecture
-User query -> Input inspection -> Authorization-scoped retrieval -> Context inspection -> Extractive response with source IDs.
+# Security architecture
+Verified JWT -> query guardrail -> query embedding -> pgvector cosine retrieval with tenant and role predicates -> context guardrail -> OpenAI generation -> response with source IDs.
 
-The demo uses a caller-supplied role for testing only. Production requires verified identity, server-side authorization before vector retrieval, tenant isolation, document ACLs, trusted ingestion, and audit logging. No real LLM, vector database, identity provider, or persistent store is implemented.
+Authorization predicates execute inside SQL before results leave the database. The ingestion CLI is an administrator operation, not an API endpoint. Use a trusted ingestion pipeline to assign tenant and role metadata.
 
-Threats: direct injection, indirect document injection, unauthorized document access. Pattern matching can miss novel or encoded attacks. Source IDs identify documents, not proof of truth.
+Limitations: shared DB credentials do not provide database row-level security; use separate least-privilege ingestion and read roles, TLS, secret management, RLS where appropriate, authenticated IdP tokens with asymmetric verification and key rotation, rate limits, audit logging and provider data-governance review for production. Context rules are a baseline and do not guarantee injection resistance. Source IDs are returned but generated citations are not independently validated. No output PII filter or document parser is included.
